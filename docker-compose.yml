@@ -1,0 +1,30 @@
+# Weather Heatmap Dashboard - Docker Compose
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: weather-dashboard
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=False
+      - SECRET_KEY=${SECRET_KEY:-your-secret-key-here}
+      - OPENWEATHERMAP_API_KEY=${OPENWEATHERMAP_API_KEY}
+      - ARCGIS_API_KEY=${ARCGIS_API_KEY}
+    volumes:
+      - ./staticfiles:/app/staticfiles
+      - ./db.sqlite3:/app/db.sqlite3
+    restart: unless-stopped
+    
+  nginx:
+    image: nginx:alpine
+    container_name: weather-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./staticfiles:/var/www/weather-heatmap/staticfiles:ro
+    depends_on:
+      - web
+    restart: unless-stopped

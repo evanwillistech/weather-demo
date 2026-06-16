@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Heatmap Dashboard</title>
+    
+    <!-- ArcGIS API for JavaScript -->
+    <link rel="stylesheet" href="https://js.arcgis.com/4.28/esri/themes/light/main.css">
+    <script src="https://js.arcgis.com/4.28/"></script>
+    
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'weather/css/dashboard.css' %}">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header-info {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #a0a0a0;
+        }
+        
+        .main-container {
+            display: flex;
+            height: calc(100vh - 70px);
+        }
+        
+        .sidebar {
+            width: 320px;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .control-section {
+            margin-bottom: 2rem;
+        }
+        
+        .control-section h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #00d4ff;
+            margin-bottom: 1rem;
+        }
+        
+        .data-type-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .data-type-btn {
+            padding: 0.75rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+        }
+        
+        .data-type-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .data-type-btn.active {
+            background: linear-gradient(135deg, #00d4ff20, #7b2cbf20);
+            border-color: #00d4ff;
+        }
+        
+        .data-type-btn .icon {
+            font-size: 1.2rem;
+        }
+        
+        .refresh-btn {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            border: none;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+        }
+        
+        .refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .refresh-btn.spinning .icon {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-card .label {
+            font-size: 0.75rem;
+            color: #a0a0a0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card .value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #00d4ff;
+        }
+        
+        .stat-card .unit {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+        }
+        
+        .legend {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .map-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        #viewDiv {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .loading-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loading-text {
+            margin-top: 1rem;
+            color: #a0a0a0;
+        }
+        
+        .city-popup {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem;
+            border-radius: 10px;
+            min-width: 200px;
+        }
+        
+        .city-popup h4 {
+            margin-bottom: 0.75rem;
+            color: #00d4ff;
+        }
+        
+        .city-popup .weather-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .city-popup .weather-info span {
+            color: #a0a0a0;
+        }
+        
+        .city-popup .weather-info strong {
+            color: #fff;
+        }
+        
+        .last-updated {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28a745;
+        }
+        
+        .status-indicator.error {
+            background: #dc3545;
+        }
+        
+        .status-indicator.loading {
+            background: #ffc107;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .error-message {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid #dc3545;
+            color: #ff6b6b;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🌤️ Weather Heatmap Dashboard</h1>
+        <div class="header-info">
+            <div class="api-status">
+                <span class="status-indicator" id="apiStatus"></span>
+                <span id="apiStatusText">API Connected</span>
+            </div>
+            <span id="totalCities">0 cities</span>
+            <span id="lastUpdated">--</span>
+        </div>
+    </header>
+    
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="error-message" id="errorMessage"></div>
+            
+            <div class="control-section">
+                <h3>Data Type</h3>
+                <div class="data-type-buttons">
+                    <button class="data-type-btn active" data-type="temperature">
+                        <span class="icon">🌡️</span>
+                        <span>Temperature</span>
+                    </button>
+                    <button class="data-type-btn" data-type="wind">
+                        <span class="icon">💨</span>
+                        <span>Wind Speed</span>
+                    </button>
+                    <button class="data-type-btn" data-type="rainfall">
+                        <span class="icon">🌧️</span>
+                        <span>Rainfall</span>
+                    </button>
+                    <button class="data-type-btn" data-type="humidity">
+                        <span class="icon">💧</span>
+                        <span>Humidity</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Actions</h3>
+                <button class="refresh-btn" id="refreshBtn">
+                    <span class="icon">🔄</span>
+                    <span>Refresh Data</span>
+                </button>
+            </div>
+            
+            <div class="control-section">
+                <h3>Statistics</h3>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="label">Avg Temp</div>
+                        <div class="value" id="avgTemp">--</div>
+                        <div class="unit">°C</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Max Temp</div>
+                        <div class="value" id="maxTemp">--</div>
+                        <div class="unit">°C</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Avg Wind</div>
+                        <div class="value" id="avgWind">--</div>
+                        <div class="unit">m/s</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Avg Humidity</div>
+                        <div class="value" id="avgHumidity">--</div>
+                        <div class="unit">%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Legend</h3>
+                <div class="legend" id="legend">
+                    <!-- Dynamic legend based on data type -->
+                </div>
+            </div>
+            
+            <div class="last-updated" id="lastUpdatedSidebar">
+                Last updated: --
+            </div>
+        </aside>
+        
+        <main class="map-container">
+            <div id="viewDiv"></div>
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="spinner"></div>
+                <div class="loading-text">Loading weather data...</div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Global variables
+        let map, view, heatmapLayer, graphicsLayer;
+        let currentDataType = 'temperature';
+        let weatherData = [];
+        
+        // Legend configurations for each data type
+        const legends = {
+            temperature: [
+                { color: '#313695', label: 'Below 0°C (Freezing)' },
+                { color: '#4575b4', label: '0-10°C (Cold)' },
+                { color: '#74add1', label: '10-20°C (Cool)' },
+                { color: '#fee090', label: '20-30°C (Warm)' },
+                { color: '#f46d43', label: '30-40°C (Hot)' },
+                { color: '#d73027', label: 'Above 40°C (Extreme)' },
+            ],
+            wind: [
+                { color: '#3288bd', label: '0-2 m/s (Calm)' },
+                { color: '#66c2a5', label: '2-5 m/s (Light)' },
+                { color: '#abdda4', label: '5-8 m/s (Moderate)' },
+                { color: '#e6f598', label: '8-11 m/s (Fresh)' },
+                { color: '#fee08b', label: '11-14 m/s (Strong)' },
+                { color: '#fdae61', label: '14-17 m/s (Gale)' },
+                { color: '#f46d43', label: '17+ m/s (Storm)' },
+            ],
+            rainfall: [
+                { color: '#f7fbff', label: '0 mm (No rain)' },
+                { color: '#deebf7', label: '0.1-1 mm (Light)' },
+                { color: '#c6dbef', label: '1-5 mm (Moderate)' },
+                { color: '#9ecae1', label: '5-10 mm (Heavy)' },
+                { color: '#6baed6', label: '10-20 mm (Very Heavy)' },
+                { color: '#3182bd', label: '20+ mm (Extreme)' },
+            ],
+            humidity: [
+                { color: '#fff7ec', label: '0-20% (Very Dry)' },
+                { color: '#fee8c8', label: '20-40% (Dry)' },
+                { color: '#fdd49e', label: '40-60% (Comfortable)' },
+                { color: '#fdbb84', label: '60-80% (Humid)' },
+                { color: '#fc8d59', label: '80-90% (Very Humid)' },
+                { color: '#d7301f', label: '90-100% (Extreme)' },
+            ],
+        };
+        
+        // Initialize ArcGIS map
+        require([
+            "esri/Map",
+            "esri/views/MapView",
+            "esri/layers/FeatureLayer",
+            "esri/renderers/HeatmapRenderer",
+            "esri/Graphic",
+            "esri/layers/GraphicsLayer",
+            "esri/PopupTemplate",
+            "esri/widgets/Legend",
+            "esri/widgets/ScaleBar",
+            "esri/widgets/Home",
+            "esri/geometry/Point"
+        ], function(Map, MapView, FeatureLayer, HeatmapRenderer, Graphic, GraphicsLayer, PopupTemplate, Legend, ScaleBar, Home, Point) {
+            
+            // Create map
+            map = new Map({
+                basemap: "streets"
+            });
+            
+            // Create view
+            view = new MapView({
+                container: "viewDiv",
+                map: map,
+                center: [-98.5795, 39.8283], // Center of USA
+                zoom: 4,
+                popup: {
+                    dockEnabled: false,
+                    collapseEnabled: false
+                }
+            });
+            
+            // Add graphics layer for weather points
+            graphicsLayer = new GraphicsLayer({
+                title: "Weather Data"
+            });
+            map.add(graphicsLayer);
+            
+            // Add widgets
+            const homeBtn = new Home({
+                view: view
+            });
+            view.ui.add(homeBtn, "top-left");
+            
+            const scaleBar = new ScaleBar({
+                view: view,
+                unit: "metric"
+            });
+            view.ui.add(scaleBar, "bottom-left");
+            
+            // Load initial data
+            loadWeatherData();
+        });
+        
+        // Load weather data from API
+        async function loadWeatherData(forceRefresh = false) {
+            showLoading(true);
+            setApiStatus('loading');
+            
+            try {
+                const url = `/api/weather/?type=${currentDataType}${forceRefresh ? '&refresh=true' : ''}`;
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.success) {
+                    weatherData = result.data;
+                    updateMap(weatherData);
+                    updateStats();
+                    updateLegend();
+                    setApiStatus('connected');
+                    showError(null);
+                    
+                    // Update UI
+                    document.getElementById('totalCities').textContent = `${weatherData.length} cities`;
+                    updateLastUpdated();
+                } else {
+                    throw new Error(result.error || 'Failed to load weather data');
+                }
+            } catch (error) {
+                console.error('Error loading weather data:', error);
+                setApiStatus('error');
+                showError(error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Update map with weather data
+        function updateMap(data) {
+            require([
+                "esri/Graphic",
+                "esri/geometry/Point",
+                "esri/symbols/SimpleMarkerSymbol",
+                "esri/renderers/HeatmapRenderer",
+                "esri/layers/FeatureLayer"
+            ], function(Graphic, Point, SimpleMarkerSymbol, HeatmapRenderer, FeatureLayer) {
+                
+                // Clear existing graphics
+                graphicsLayer.removeAll();
+                
+                // Create graphics from data
+                const graphics = data.map(point => {
+                    const color = getColorForValue(point.value, currentDataType);
+                    
+                    return new Graphic({
+                        geometry: new Point({
+                            longitude: point.longitude,
+                            latitude: point.latitude
+                        }),
+                        attributes: {
+                            city: point.city,
+                            country: point.country,
+                            value: point.value,
+                            unit: point.unit,
+                            temperature: point.details.temperature,
+                            feels_like: point.details.feels_like,
+                            humidity: point.details.humidity,
+                            wind_speed: point.details.wind_speed,
+                            pressure: point.details.pressure,
+                            weather_main: point.details.weather_main,
+                            weather_description: point.details.weather_description
+                        },
+                        symbol: new SimpleMarkerSymbol({
+                            color: color,
+                            size: 12,
+                            outline: {
+                                color: [255, 255, 255, 0.5],
+                                width: 1
+                            }
+                        }),
+                        popupTemplate: {
+                            title: "{city}, {country}",
+                            content: `
+                                <div style="padding: 10px;">
+                                    <h4 style="margin-bottom: 10px; color: #00d4ff;">{weather_main}</h4>
+                                    <p style="color: #888; margin-bottom: 15px;">{weather_description}</p>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px;">
+                                        <div><span style="color: #888;">Temperature:</span> <strong>{temperature}°C</strong></div>
+                                        <div><span style="color: #888;">Feels Like:</span> <strong>{feels_like}°C</strong></div>
+                                        <div><span style="color: #888;">Humidity:</span> <strong>{humidity}%</strong></div>
+                                        <div><span style="color: #888;">Wind:</span> <strong>{wind_speed} m/s</strong></div>
+                                        <div><span style="color: #888;">Pressure:</span> <strong>{pressure} hPa</strong></div>
+                                        <div><span style="color: #888;">Current:</span> <strong>{value} {unit}</strong></div>
+                                    </div>
+                                </div>
+                            `
+                        }
+                    });
+                });
+                
+                // Add graphics to layer
+                graphicsLayer.addMany(graphics);
+                
+                // Create heatmap layer if we have enough data
+                if (data.length > 0) {
+                    createHeatmapLayer(data);
+                }
+            });
+        }
+        
+        // Create heatmap layer
+        function createHeatmapLayer(data) {
+            require([
+                "esri/layers/FeatureLayer",
+                "esri/renderers/HeatmapRenderer"
+            ], function(FeatureLayer, HeatmapRenderer) {
+                
+                // Remove existing heatmap layer if any
+                const existingLayer = map.findLayerById("heatmapLayer");
+                if (existingLayer) {
+                    map.remove(existingLayer);
+                }
+                
+                // Create feature layer from data
+                const features = data.map(point => ({
+                    geometry: {
+                        type: "point",
+                        longitude: point.longitude,
+                        latitude: point.latitude
+                    },
+                    attributes: {
+                        value: point.value,
+                        city: point.city
+                    }
+                }));
+                
+                const heatmapRenderer = new HeatmapRenderer({
+                    field: "value",
+                    colorStops: getHeatmapColorStops(currentDataType),
+                    minPixelIntensity: 0,
+                    maxPixelIntensity: getMaxIntensity(currentDataType)
+                });
+                
+                const featureLayer = new FeatureLayer({
+                    id: "heatmapLayer",
+                    source: features,
+                    renderer: heatmapRenderer,
+                    geometryType: "point",
+                    fields: [
+                        { name: "value", type: "double" },
+                        { name: "city", type: "string" }
+                    ],
+                    objectIdField: "ObjectID",
+                    popupTemplate: null
+                });
+                
+                map.add(featureLayer, 0); // Add at bottom
+            });
+        }
+        
+        // Get color for value
+        function getColorForValue(value, type) {
+            const colors = legends[type];
+            if (!colors) return [0, 212, 255, 0.8];
+            
+            // Find appropriate color based on value ranges
+            // This is a simplified version - you can make it more sophisticated
+            const index = Math.min(Math.floor(value / getMaxValue(type) * colors.length), colors.length - 1);
+            const hex = colors[index]?.color || colors[colors.length - 1].color;
+            return hexToRgb(hex);
+        }
+        
+        // Get heatmap color stops
+        function getHeatmapColorStops(type) {
+            const colors = legends[type];
+            if (!colors) return [
+                { ratio: 0, color: "rgba(0, 0, 255, 0)" },
+                { ratio: 0.5, color: "rgba(0, 255, 255, 0.5)" },
+                { ratio: 1, color: "rgba(255, 0, 0, 0.8)" }
+            ];
+            
+            return colors.map((item, index) => ({
+                ratio: index / (colors.length - 1),
+                color: hexToRgba(item.color, 0.6 + (index / colors.length) * 0.4)
+            }));
+        }
+        
+        // Get max intensity for heatmap
+        function getMaxIntensity(type) {
+            const maxValues = {
+                temperature: 50,
+                wind: 25,
+                rainfall: 30,
+                humidity: 100
+            };
+            return maxValues[type] || 100;
+        }
+        
+        // Get max value for color calculation
+        function getMaxValue(type) {
+            return getMaxIntensity(type);
+        }
+        
+        // Hex to RGB array
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? [
+                parseInt(result[1], 16),
+                parseInt(result[2], 16),
+                parseInt(result[3], 16),
+                0.8
+            ] : [0, 212, 255, 0.8];
+        }
+        
+        // Hex to RGBA string
+        function hexToRgba(hex, alpha = 1) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            if (!result) return `rgba(0, 212, 255, ${alpha})`;
+            const r = parseInt(result[1], 16);
+            const g = parseInt(result[2], 16);
+            const b = parseInt(result[3], 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+        
+        // Update statistics
+        async function updateStats() {
+            try {
+                const response = await fetch('/api/statistics/');
+                const result = await response.json();
+                
+                if (result.success && result.statistics) {
+                    const stats = result.statistics;
+                    document.getElementById('avgTemp').textContent = stats.temperature?.avg?.toFixed(1) || '--';
+                    document.getElementById('maxTemp').textContent = stats.temperature?.max?.toFixed(1) || '--';
+                    document.getElementById('avgWind').textContent = stats.wind_speed?.avg?.toFixed(1) || '--';
+                    document.getElementById('avgHumidity').textContent = stats.humidity?.avg?.toFixed(0) || '--';
+                }
+            } catch (error) {
+                console.error('Error fetching statistics:', error);
+            }
+        }
+        
+        // Update legend
+        function updateLegend() {
+            const legendContainer = document.getElementById('legend');
+            const legendItems = legends[currentDataType];
+            
+            if (!legendItems) return;
+            
+            legendContainer.innerHTML = legendItems.map(item => `
+                <div class="legend-item">
+                    <div class="legend-color" style="background: ${item.color}"></div>
+                    <span>${item.label}</span>
+                </div>
+            `).join('');
+        }
+        
+        // Show/hide loading overlay
+        function showLoading(show) {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.toggle('active', show);
+        }
+        
+        // Set API status
+        function setApiStatus(status) {
+            const indicator = document.getElementById('apiStatus');
+            const text = document.getElementById('apiStatusText');
+            
+            indicator.className = 'status-indicator';
+            
+            switch (status) {
+                case 'connected':
+                    indicator.classList.add('connected');
+                    text.textContent = 'API Connected';
+                    break;
+                case 'loading':
+                    indicator.classList.add('loading');
+                    text.textContent = 'Loading...';
+                    break;
+                case 'error':
+                    indicator.classList.add('error');
+                    text.textContent = 'API Error';
+                    break;
+            }
+        }
+        
+        // Show error message
+        function showError(message) {
+            const errorEl = document.getElementById('errorMessage');
+            if (message) {
+                errorEl.textContent = message;
+                errorEl.classList.add('show');
+            } else {
+                errorEl.classList.remove('show');
+            }
+        }
+        
+        // Update last updated timestamp
+        function updateLastUpdated() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('lastUpdated').textContent = timeString;
+            document.getElementById('lastUpdatedSidebar').textContent = `Last updated: ${timeString}`;
+        }
+        
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Data type buttons
+            const dataTypeBtns = document.querySelectorAll('.data-type-btn');
+            dataTypeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Update active state
+                    dataTypeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update current data type
+                    currentDataType = this.dataset.type;
+                    
+                    // Reload data with new type
+                    loadWeatherData();
+                });
+            });
+            
+            // Refresh button
+            const refreshBtn = document.getElementById('refreshBtn');
+            refreshBtn.addEventListener('click', function() {
+                this.classList.add('spinning');
+                this.disabled = true;
+                
+                loadWeatherData(true).then(() => {
+                    this.classList.remove('spinning');
+                    this.disabled = false;
+                });
+            });
+            
+            // Auto-refresh every 5 minutes
+            setInterval(() => {
+                loadWeatherData(true);
+            }, 5 * 60 * 1000);
+        });
+    </script>
+</body>
+</html>

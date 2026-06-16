@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - Weather Heatmap Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            color: #00d4ff;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .endpoint {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .method {
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .method.get {
+            background: #28a745;
+            color: #fff;
+        }
+        
+        .method.post {
+            background: #007bff;
+            color: #fff;
+        }
+        
+        .path {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 1.1rem;
+            color: #00d4ff;
+        }
+        
+        .description {
+            color: #a0a0a0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #00d4ff;
+            margin-bottom: 0.75rem;
+        }
+        
+        .params-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+        
+        .params-table th,
+        .params-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .params-table th {
+            color: #00d4ff;
+            font-weight: 500;
+        }
+        
+        .params-table td {
+            color: #ccc;
+        }
+        
+        .params-table .required {
+            color: #dc3545;
+        }
+        
+        .params-table .optional {
+            color: #6c757d;
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-bottom: 1rem;
+        }
+        
+        .code-block .key {
+            color: #9cdcfe;
+        }
+        
+        .code-block .string {
+            color: #ce9178;
+        }
+        
+        .code-block .number {
+            color: #b5cea8;
+        }
+        
+        .code-block .boolean {
+            color: #569cd6;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Dashboard</a>
+        
+        <header class="header">
+            <h1>API Documentation</h1>
+            <p>Weather Heatmap Dashboard REST API Reference</p>
+        </header>
+        
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="path">/api/weather/</span>
+            </div>
+            <p class="description">
+                Retrieve weather data for all monitored cities. Returns temperature, wind speed, 
+                rainfall, and humidity data formatted for heatmap visualization.
+            </p>
+            
+            <h4 class="section-title">Query Parameters</h4>
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>type</td>
+                        <td>string</td>
+                        <td><span class="optional">Optional</span></td>
+                        <td>Data type to return: temperature, wind, rainfall, humidity, pressure. Default: temperature</td>
+                    </tr>
+                    <tr>
+                        <td>refresh</td>
+                        <td>boolean</td>
+                        <td><span class="optional">Optional</span></td>
+                        <td>Force refresh from OpenWeatherMap API. Default: false</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h4 class="section-title">Response Example</h4>
+            <div class="code-block">
+{
+    <span class="key">"success"</span>: <span class="boolean">true</span>,
+    <span class="key">"data"</span>: [
+        {
+            <span class="key">"latitude"</span>: <span class="number">40.7128</span>,
+            <span class="key">"longitude"</span>: <span class="number">-74.006</span>,
+            <span class="key">"city"</span>: <span class="string">"New York"</span>,
+            <span class="key">"country"</span>: <span class="string">"US"</span>,
+            <span class="key">"value"</span>: <span class="number">22.5</span>,
+            <span class="key">"unit"</span>: <span class="string">"°C"</span>,
+            <span class="key">"details"</span>: {
+                <span class="key">"temperature"</span>: <span class="number">22.5</span>,
+                <span class="key">"feels_like"</span>: <span class="number">21.8</span>,
+                <span class="key">"humidity"</span>: <span class="number">65</span>,
+                <span class="key">"wind_speed"</span>: <span class="number">3.5</span>,
+                <span class="key">"pressure"</span>: <span class="number">1015</span>,
+                <span class="key">"weather_main"</span>: <span class="string">"Clear"</span>,
+                <span class="key">"weather_description"</span>: <span class="string">"clear sky"</span>,
+                <span class="key">"weather_icon"</span>: <span class="string">"01d"</span>
+            }
+        }
+    ],
+    <span class="key">"count"</span>: <span class="number">50</span>,
+    <span class="key">"type"</span>: <span class="string">"temperature"</span>
+}
+            </div>
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="path">/api/weather/{city_name}/</span>
+            </div>
+            <p class="description">
+                Retrieve weather data for a specific city by name.
+            </p>
+            
+            <h4 class="section-title">Path Parameters</h4>
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>city_name</td>
+                        <td>string</td>
+                        <td><span class="required">Required</span></td>
+                        <td>Name of the city</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h4 class="section-title">Query Parameters</h4>
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>country</td>
+                        <td>string</td>
+                        <td><span class="optional">Optional</span></td>
+                        <td>Two-letter country code (e.g., US, UK, CA)</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h4 class="section-title">Response Example</h4>
+            <div class="code-block">
+{
+    <span class="key">"success"</span>: <span class="boolean">true</span>,
+    <span class="key">"data"</span>: {
+        <span class="key">"city"</span>: <span class="string">"London"</span>,
+        <span class="key">"country"</span>: <span class="string">"GB"</span>,
+        <span class="key">"latitude"</span>: <span class="number">51.5074</span>,
+        <span class="key">"longitude"</span>: <span class="number">-0.1278</span>,
+        <span class="key">"temperature"</span>: <span class="number">15.2</span>,
+        <span class="key">"feels_like"</span>: <span class="number">14.8</span>,
+        <span class="key">"humidity"</span>: <span class="number">72</span>,
+        <span class="key">"pressure"</span>: <span class="number">1020</span>,
+        <span class="key">"wind_speed"</span>: <span class="number">4.2</span>,
+        <span class="key">"wind_direction"</span>: <span class="number">240</span>,
+        <span class="key">"weather_main"</span>: <span class="string">"Clouds"</span>,
+        <span class="key">"weather_description"</span>: <span class="string">"overcast clouds"</span>,
+        <span class="key">"weather_icon"</span>: <span class="string">"04d"</span>,
+        <span class="key">"rainfall_1h"</span>: <span class="number">0.5</span>,
+        <span class="key">"visibility"</span>: <span class="number">10000</span>
+    }
+}
+            </div>
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="path">/api/cities/</span>
+            </div>
+            <p class="description">
+                Retrieve a list of all monitored cities with their coordinates.
+            </p>
+            
+            <h4 class="section-title">Response Example</h4>
+            <div class="code-block">
+{
+    <span class="key">"success"</span>: <span class="boolean">true</span>,
+    <span class="key">"cities"</span>: [
+        {
+            <span class="key">"name"</span>: <span class="string">"New York"</span>,
+            <span class="key">"country"</span>: <span class="string">"US"</span>,
+            <span class="key">"latitude"</span>: <span class="number">40.7128</span>,
+            <span class="key">"longitude"</span>: <span class="number">-74.006</span>,
+            <span class="key">"population"</span>: <span class="number">8336817</span>
+        }
+    ],
+    <span class="key">"count"</span>: <span class="number">50</span>
+}
+            </div>
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method post">POST</span>
+                <span class="path">/api/refresh/</span>
+            </div>
+            <p class="description">
+                Manually trigger a refresh of weather data from OpenWeatherMap API for all cities.
+            </p>
+            
+            <h4 class="section-title">Response Example</h4>
+            <div class="code-block">
+{
+    <span class="key">"success"</span>: <span class="boolean">true</span>,
+    <span class="key">"message"</span>: <span class="string">"Successfully refreshed weather data for 50 cities"</span>,
+    <span class="key">"count"</span>: <span class="number">50</span>
+}
+            </div>
+        </div>
+        
+        <div class="endpoint">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="path">/api/statistics/</span>
+            </div>
+            <p class="description">
+                Retrieve aggregated weather statistics across all monitored cities.
+            </p>
+            
+            <h4 class="section-title">Response Example</h4>
+            <div class="code-block">
+{
+    <span class="key">"success"</span>: <span class="boolean">true</span>,
+    <span class="key">"statistics"</span>: {
+        <span class="key">"temperature"</span>: {
+            <span class="key">"avg"</span>: <span class="number">18.45</span>,
+            <span class="key">"min"</span>: <span class="number">-2.3</span>,
+            <span class="key">"max"</span>: <span class="number">38.7</span>
+        },
+        <span class="key">"wind_speed"</span>: {
+            <span class="key">"avg"</span>: <span class="number">4.2</span>,
+            <span class="key">"min"</span>: <span class="number">0.5</span>,
+            <span class="key">"max"</span>: <span class="number">15.8</span>
+        },
+        <span class="key">"humidity"</span>: {
+            <span class="key">"avg"</span>: <span class="number">62.5</span>,
+            <span class="key">"min"</span>: <span class="number">12</span>,
+            <span class="key">"max"</span>: <span class="number">98</span>
+        },
+        <span class="key">"total_cities"</span>: <span class="number">50</span>,
+        <span class="key">"last_updated"</span>: <span class="string">"2024-01-15T10:30:00Z"</span>
+    }
+}
+            </div>
+        </div>
+        
+        <footer class="footer">
+            <p>Weather Heatmap Dashboard API v1.0 | Built with Django & ArcGIS</p>
+        </footer>
+    </div>
+</body>
+</html>

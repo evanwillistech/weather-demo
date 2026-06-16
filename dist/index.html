@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Heatmap Dashboard - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 900px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: #a0a0a0;
+            margin-bottom: 2rem;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .feature-card h3 {
+            color: #00d4ff;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .feature-card p {
+            color: #888;
+            font-size: 0.95rem;
+        }
+        
+        .tech-stack {
+            margin: 2rem 0;
+        }
+        
+        .tech-stack h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #00d4ff;
+        }
+        
+        .tech-badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+        
+        .tech-badge {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #00d4ff;
+        }
+        
+        .info-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            text-align: left;
+        }
+        
+        .info-section h2 {
+            color: #00d4ff;
+            margin-bottom: 1rem;
+        }
+        
+        .info-section ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .info-section li {
+            padding: 0.5rem 0;
+            color: #ccc;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .info-section li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #00d4ff;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+        }
+        
+        .footer {
+            margin-top: 3rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .screenshot {
+            margin: 2rem 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .screenshot img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .demo-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <span class="demo-badge">🚀 Live Demo Available</span>
+        <h1>Weather Heatmap Dashboard</h1>
+        <p class="subtitle">Django + ArcGIS Weather Visualization Application</p>
+        
+        <div class="features">
+            <div class="feature-card">
+                <h3>🌡️ Temperature Heatmap</h3>
+                <p>Visualize temperature data across 50+ US cities with interactive heatmap layers</p>
+            </div>
+            <div class="feature-card">
+                <h3>💨 Wind Speed Tracking</h3>
+                <p>Monitor wind conditions with color-coded visualization and real-time updates</p>
+            </div>
+            <div class="feature-card">
+                <h3>🌧️ Rainfall Data</h3>
+                <p>Track precipitation patterns with detailed rainfall heatmaps</p>
+            </div>
+            <div class="feature-card">
+                <h3>💧 Humidity Levels</h3>
+                <p>Analyze humidity distribution across different geographic regions</p>
+            </div>
+        </div>
+        
+        <div class="tech-stack">
+            <h2>Tech Stack</h2>
+            <div class="tech-badges">
+                <span class="tech-badge">Python 3.11</span>
+                <span class="tech-badge">Django 4.2</span>
+                <span class="tech-badge">ArcGIS API</span>
+                <span class="tech-badge">OpenWeatherMap API</span>
+                <span class="tech-badge">Nginx</span>
+                <span class="tech-badge">Gunicorn</span>
+                <span class="tech-badge">Docker</span>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h2>Key Features</h2>
+            <ul>
+                <li>Full REST API with 6 endpoints for weather data access</li>
+                <li>Interactive ArcGIS heatmap with 4 data visualization modes</li>
+                <li>50+ US cities monitored with real-time weather data</li>
+                <li>Auto-refresh every 5 minutes with cached data</li>
+                <li>Responsive dark-themed UI with modern design</li>
+                <li>Nginx reverse proxy configuration included</li>
+                <li>Docker & Docker Compose setup for easy deployment</li>
+                <li>Demo mode for testing without API keys</li>
+            </ul>
+        </div>
+        
+        <div class="info-section">
+            <h2>API Endpoints</h2>
+            <ul>
+                <li><code>GET /api/weather/</code> - Get weather data for all cities</li>
+                <li><code>GET /api/weather/{city}/</code> - Get weather for specific city</li>
+                <li><code>GET /api/cities/</code> - List all monitored cities</li>
+                <li><code>POST /api/refresh/</code> - Refresh weather data</li>
+                <li><code>GET /api/statistics/</code> - Get weather statistics</li>
+                <li><code>GET /api/docs/</code> - API documentation</li>
+            </ul>
+        </div>
+        
+        <a href="https://github.com/yourusername/weather-heatmap" class="cta-button">View on GitHub</a>
+        
+        <div class="footer">
+            <p>Built for Upwork Job Application | Weather Heatmap MVP Demo</p>
+            <p>Matches client requirements: Python/Django, ArcGIS API, Nginx, GIS Integration</p>
+        </div>
+    </div>
+</body>
+</html>

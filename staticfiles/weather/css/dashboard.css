@@ -1,0 +1,136 @@
+/* Weather Heatmap Dashboard Styles */
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Esri popup customization */
+.esri-popup__main-container {
+    background: rgba(0, 0, 0, 0.9) !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.esri-popup__header {
+    background: transparent !important;
+}
+
+.esri-popup__title {
+    color: #00d4ff !important;
+}
+
+.esri-popup__content {
+    color: #fff !important;
+}
+
+.esri-popup__pointer-direction {
+    background: rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Esri widget customization */
+.esri-widget {
+    background: rgba(0, 0, 0, 0.8) !important;
+    color: #fff !important;
+}
+
+.esri-widget--button {
+    background: rgba(0, 0, 0, 0.8) !important;
+    color: #fff !important;
+}
+
+.esri-widget--button:hover {
+    background: rgba(0, 212, 255, 0.2) !important;
+}
+
+.esri-home {
+    background: rgba(0, 0, 0, 0.8) !important;
+}
+
+.esri-scale-bar__line {
+    background: rgba(255, 255, 255, 0.3) !important;
+}
+
+.esri-scale-bar__label {
+    color: #fff !important;
+}
+
+/* Animation for data points */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: 0.7;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.weather-point {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .main-container {
+        flex-direction: column;
+    }
+    
+    .sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 40vh;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .map-container {
+        height: 60vh;
+    }
+    
+    .header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .header-info {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+/* Print styles */
+@media print {
+    .sidebar {
+        display: none;
+    }
+    
+    .header {
+        background: white;
+        color: black;
+    }
+    
+    .map-container {
+        height: 100vh;
+    }
+}
